@@ -80,7 +80,7 @@ export def git-stash [
 # git branch
 export def git-branch [
     branch?:                 string@cmpl-git-branches
-    --remote (-r)='origin':  string@cmpl-git-remotes
+    --remote (-r):  string@cmpl-git-remotes = 'origin'
     --delete (-d)
     --no-merged (-n)
 ] {
@@ -174,7 +174,7 @@ export def git-tag [
     --message (-m):          string
     --delete (-d)
     --push (-p)
-    --remote (-r)='origin':  string@cmpl-git-remotes
+    --remote (-r):  string@cmpl-git-remotes = 'origin'
     --sign (-s)              # gpg signed tag
     --lightweight            # lightweight tag (default: annotated)
 ] {
@@ -293,7 +293,7 @@ export def git-ignore [--empty-dir] {
 # git pull, push and switch
 export def git-pull-push [
     branch?:                 string@cmpl-git-branches # branch
-    --remote (-r)='origin':  string@cmpl-git-remotes  # remote
+    --remote (-r):  string@cmpl-git-remotes = 'origin'  # remote
     --rebase
     --force (-f)             # git push -f
     --quick (-q)
@@ -515,7 +515,7 @@ export def git-merge [
     --quit (-q)
     --squash (-s)
     --fast-farward (-f)
-    --remote (-r)='origin':  string@cmpl-git-remotes
+    --remote (-r):  string@cmpl-git-remotes = 'origin'
 ] {
     mut args = []
     if $squash {
