@@ -186,6 +186,7 @@ export def git-tag [
     if $delete {
         if ($tag | is-empty) {
             let dels = $tags
+            | reverse
             | each {|x| $x | insert display $"($x.date) (ansi cyan)($x.tag)(ansi reset)" }
             | input list -d display --multi
             | get tag

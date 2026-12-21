@@ -37,6 +37,7 @@ export def cmpl-git-other-branches [] {
 
 export def cmpl-git-tags [] {
     git-tags
+    | reverse
     | each {|x| { value: $x.tag, description: $"($x.date) ($x.message)" } }
     | { completions: $in, options: { sort: false, match_description: true } }
 }

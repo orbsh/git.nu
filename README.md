@@ -84,7 +84,7 @@ Git bisect
 ### gt
 Git tag
 
-Without arguments, list tags (newest first: tag, date, message).
+Without arguments, list tags (oldest first, newest last: tag, date, message).
 
 With a tag name: show it if it exists, otherwise create it.
 Creating defaults to an annotated tag (`-m` sets the message, no `-m` opens the editor),

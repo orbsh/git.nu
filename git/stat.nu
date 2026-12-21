@@ -16,11 +16,11 @@ export def git-branches [] {
     git branch --format '%(refname:short)' | lines
 }
 
-# List tags with date and message, newest first
+# List tags with date and message, oldest first (newest last, so long output ends at the latest)
 export def git-tags [] {
     let s = $"»(random chars -l 6)«"
     (
-        git for-each-ref --sort=-creatordate
+        git for-each-ref --sort=creatordate
             --format ('%(refname:short)' + $s + '%(objecttype)' + $s + '%(creatordate:short)' + $s + '%(subject)')
             refs/tags
     )
