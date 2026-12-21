@@ -35,6 +35,11 @@ export def cmpl-git-other-branches [] {
     git-branches | where $in != $cur
 }
 
+export def cmpl-git-tags [] {
+    git-tags
+    | each {|x| { value: $x.tag, description: $"($x.date) ($x.message)" } }
+}
+
 export def cmpl-git-remotes [] {
   ^git remote | lines | each { |line| $line | str trim }
 }

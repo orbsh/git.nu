@@ -24,6 +24,8 @@ export alias gu = git-unmerged
 export alias gw = git-worktree
 export alias gwr = git-worktree-remove
 
+export alias gt = git-tag
+
 export alias gcl = git config --list
 export alias gsw = git switch
 export alias gswc = git switch -c

@@ -81,6 +81,20 @@ Git remote
 ### gbs
 Git bisect
 
+### gt
+Git tag
+
+Without arguments, list tags (newest first: tag, date, message).
+
+With a tag name: show it if it exists, otherwise create it.
+Creating defaults to an annotated tag (`-m` sets the message, no `-m` opens the editor),
+asks whether to push it to the remote.
+
+- `--lightweight` lightweight tag (no annotation, ignores `tag.gpgsign`)
+- `--sign` gpg signed tag
+- `--delete` delete tags (multi-select when no tag name), asks before deleting remote tags
+- `--push` push a tag, or all tags when no tag name is given
+
 ### git-sync
 
 ---

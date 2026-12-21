@@ -16,6 +16,21 @@ export def git-branches [] {
     git branch --format '%(refname:short)' | lines
 }
 
+# List tags with date and message, newest first
+export def git-tags [] {
+    let s = $"»(random chars -l 6)«"
+    (
+        git for-each-ref --sort=-creatordate
+            --format ('%(refname:short)' + $s + '%(objecttype)' + $s + '%(creatordate:short)' + $s + '%(subject)')
+            refs/tags
+    )
+    | lines
+    | each {|l|
+        let x = $l | split row $s
+        { tag: $x.0, type: $x.1, date: $x.2, message: ($x | get -o 3 | default '') }
+    }
+}
+
 export def _git_status [] {
     # TODO: show-stash
     let raw_status = do -i { git --no-optional-locks status --porcelain=2 --branch | lines }

@@ -159,6 +159,94 @@ export def git-unmerged [] {
     git-branch | where ($it.remote | is-empty) and ($it.merged | is-empty) | get branch
 }
 
+def git-remote-tags [remote: string] {
+    let out = do -i { git ls-remote --tags --refs $remote | lines } | default []
+    $out | each {|l|
+        let x = $l | split row (char tab)
+        $x.1 | str replace 'refs/tags/' ''
+    }
+}
+
+# git tag
+export def git-tag [
+    tag?:                    string@cmpl-git-tags
+    commit?:                 string@cmpl-git-log
+    --message (-m):          string
+    --delete (-d)
+    --push (-p)
+    --remote (-r)='origin':  string@cmpl-git-remotes
+    --sign (-s)              # gpg signed tag
+    --lightweight            # lightweight tag (default: annotated)
+] {
+    let tags = git-tags
+    let names = $tags | each {|x| $x.tag }
+    if $lightweight and ($sign or ($message | is-not-empty)) {
+        error make { msg: '--lightweight is incompatible with --message and --sign' }
+    }
+    if $delete {
+        if ($tag | is-empty) {
+            let dels = $tags
+            | each {|x| $x | insert display $"($x.date) (ansi cyan)($x.tag)(ansi reset)" }
+            | input list -d display --multi
+            | get tag
+            if ($dels | is-empty) {
+                tips 'no tags to delete'
+                return
+            }
+            for t in $dels {
+                tips $"delete (ansi yellow)($t)"
+                git tag -d $t
+            }
+            let rdels = $dels | where {|t| $t in (git-remote-tags $remote) }
+            if ($rdels | is-not-empty) and (agree $"delete remote tags: ($rdels | str join ', ')?!") {
+                for t in $rdels {
+                    tips $"delete remote (ansi yellow)($remote)/($t)"
+                    git push $remote $":refs/tags/($t)"
+                }
+            }
+        } else if $tag in $names {
+            if (agree $"tag `($tag)` will be deleted!") {
+                git tag -d $tag
+                if ($tag in (git-remote-tags $remote)) and (agree $"remote tag `($remote)/($tag)` will be deleted!") {
+                    git push $remote $":refs/tags/($tag)"
+                }
+            }
+        } else {
+            tips $"tag `(ansi yellow)($tag)(ansi reset)` not found"
+        }
+    } else if $push {
+        if ($tag | is-empty) {
+            git push $remote --tags
+        } else {
+            git push $remote $tag
+        }
+    } else if ($tag | is-empty) {
+        $tags | select tag date message
+    } else if $tag in $names {
+        git show $tag
+    } else {
+        mut args = []
+        if $sign {
+            $args ++= [--sign]
+        } else if $lightweight {
+            $args ++= [--no-sign]
+        } else {
+            $args ++= [--annotate]
+        }
+        if ($message | is-not-empty) {
+            $args ++= [-m $message]
+        }
+        $args ++= [$tag]
+        if ($commit | is-not-empty) {
+            $args ++= [$commit]
+        }
+        git tag ...$args
+        if (agree $"push tag `($tag)` to ($remote)?") {
+            git push $remote $tag
+        }
+    }
+}
+
 # git clone, init
 export def --env git-new [
     repo?:            string
